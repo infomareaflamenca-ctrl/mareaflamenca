@@ -34,3 +34,11 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+      - name: Avisar a Bing y otros buscadores (IndexNow)
+        continue-on-error: true
+        run: |
+          sleep 30
+          KEY=7c3e9a51d84f4b2c9e60a1f5b8d27e43
+          URLS=$(grep -o '<loc>[^<]*' site/sitemap.xml | sed 's/<loc>//' | jq -R . | jq -s -c .)
+          BODY=$(jq -n -c --arg k "$KEY" --argjson u "$URLS" '{host:"mareaflamencafest.com",key:$k,keyLocation:("https://mareaflamencafest.com/"+$k+".txt"),urlList:$u}')
+          curl -s -o /dev/null -w "IndexNow: %{http_code}\n" -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' -d "$BODY"

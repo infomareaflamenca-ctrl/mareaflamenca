@@ -1,0 +1,26 @@
+name: Copia de seguridad semanal
+
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reunir la web y el código fuente
+        run: |
+          mkdir -p copia
+          cp web-*.zip fuente-web.zip copia/ 2>/dev/null || cp web-*.zip copia/
+          cp -r .github copia/
+          date -u +"%Y-%m-%d %H:%M UTC" > copia/fecha.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: copia-mareaflamencafest-${{ github.run_number }}
+          path: copia
+          retention-days: 90
